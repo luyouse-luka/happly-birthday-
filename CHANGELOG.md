@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## 2026-08-25 — 第四轮：合入「致大王祝寿」文案 + Vercel 配置
+
+- **合入远端改动**。`0402a32`（文案改为上寿祝词、去掉信头 TO/Dear 称呼、body 背景改纯色夜空）
+  与字体那轮并行，远端已合成 `469e7e9`，本轮合并进来，无冲突；
+  字体设置与背景改动都完整保留。
+- **首屏字体子集按新文案重建**。这是 `src/assets/fonts/README.md` 里预写的流程：
+  换文案后有 25 个字（下不优可大宏宽属幸强忠您战无最满王祝福秀美胜诚量高）
+  掉出旧子集，首屏会白拉 1.5MB 的 full 包。
+  用 `pyftsubset` 按新文案重生成 `-first`（185 字符 / 汉字 69，**24KB**）
+  并同步 `style.css` 的 `unicode-range`。
+  复测首屏 woff2 请求只有 `-first` 与 `dancing-script`，full 未被触发；
+  CDP 确认 `.content` 落在 LXGW WenKai 上，60 字形。
+- **新增 `vercel.json`**。指明 framework/build/output，并给 `/assets/` 下带 hash 的产物设
+  `max-age=31536000, immutable`——那份字体每次访问都 revalidate 太浪费。
+  `index.html` 与 `public/` 复制出的文件不带 hash，不受这条规则影响。
+
+两条回归判据同时修正（都是判据问题，非代码回归）：
+`skip_works` 原本硬编码 `>60` 字，新文案正好 60 字；
+`title_has_leave` 单点采样 120ms 卡在 Vue 添加 leave 类后、过渡首帧前的边界上，
+改为多点采样，实测轨迹 `[1, 0.654, 0.259, 0.075, 0.007, removed]`。
+
+文件：`src/assets/fonts/lxgw-wenkai-first.woff2`、`src/style.css`、
+`src/assets/fonts/README.md`、`vercel.json`
+
 ## 2026-08-25 — 第三轮：正文换成霞鹜文楷
 
 正文原本是系统黑体（`PingFang SC / Microsoft YaHei`），和这封手写信的调性不搭。
