@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## 2026-08-25 — 第三轮：正文换成霞鹜文楷
+
+正文原本是系统黑体（`PingFang SC / Microsoft YaHei`），和这封手写信的调性不搭。
+
+**选型**。下载了五款免费可商用（均 SIL OFL）的中文字体，用信纸的真实样式和真实文案
+渲染成一张对比图逐一比过：霞鹜文楷、站酷小薇、思源宋体、马善政楷书、刘建毛草。
+选定**霞鹜文楷 LXGW WenKai v1.522**——楷体，温润耐读，书信感最正。
+落选原因记一下，省得下次重走：站酷小薇把中文句号渲染成英文句点（标点映射不全）；
+刘建毛草太草，正文不可读；马善政笔画偏重，长文阅读累；思源宋体偏正式文档感。
+
+**体积**。原字体 25MB，直接进项目不可行。做成两层同名 `@font-face`：
+
+- `lxgw-wenkai-first.woff2` — **28KB**，只含当前文案与界面用到的 199 个字符，
+  由 `unicode-range` 精确圈定，首屏只下这一份
+- `lxgw-wenkai-full.woff2` — 1.5MB，GB2312 全汉字 + 常用标点，
+  仅当出现子集外的字才由浏览器按需拉取
+
+⚠ 两层的**声明顺序不能反**：同 family 下多个 face 命中同一字符时后声明的胜出，
+所以 `-full` 写在前、`-first` 写在后。
+⚠ `unicode-range` **必须包含 ASCII**。第一版只圈了 U+2000 以上的字符，
+结果页面上的英文和数字在该 family 下只能匹配无 range 限制的 `-full`，
+一上来就把 1.5MB 拉了下来——判据就是首屏的 woff2 请求列表里不该出现 `-full`。
+
+`.hand` 的 fallback 链补成 `'Dancing Script', 'LXGW WenKai', cursive`：
+Dancing Script 只含拉丁字形，中文自动落到楷体，不再退到系统草书。
+
+**验证**。字形来源不能靠量文本宽度判断——中文全角等宽，楷体和系统字体量出来都是 600px，
+这个判据区分不了。改用 CDP 的 `CSS.getPlatformFontsForNode` 读元素实际使用的平台字体：
+`.content` → LXGW WenKai(90 字形)、`.sign-name` → 5 字形、`.letter-head-text` → 8 字形。
+
+许可：OFL 明确允许子集化为 WOFF2 用于网页投递（不得作为可安装桌面字体分发），
+原文与说明见 `src/assets/fonts/`。
+
+文件：`src/style.css`、`src/assets/fonts/`（新增 first/full/OFL/README）
+
 ## 2026-08-25 — 第二轮：去页脚、蛋糕比例、火焰稳定、流式行文
 
 - **去掉页脚**。`Made with ♥ · Vue 3` 整个 `<footer>` 移除，`.stage` 自己收底。

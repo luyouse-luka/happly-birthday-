@@ -7,6 +7,30 @@
   src: url('./assets/fonts/dancing-script.woff2') format('woff2');
 }
 
+/* ============ 正文中文：霞鹜文楷 LXGW WenKai（SIL OFL 1.1）============
+   两层同名 face，浏览器只下它真正需要的那份。
+   顺序不能反：同 family 下多个 face 命中同一字符时，后声明的胜出，
+   所以「按需完整包」写在前、「首屏子集」写在后。 */
+
+/* 兜底：改了 config.js 出现子集外的字，才会触发这 1.5MB */
+@font-face {
+  font-family: 'LXGW WenKai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/lxgw-wenkai-full.woff2') format('woff2');
+}
+
+/* 首屏：只含当前文案用到的字，28KB，信件一上来就是对的字形 */
+@font-face {
+  font-family: 'LXGW WenKai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/lxgw-wenkai-first.woff2') format('woff2');
+  unicode-range: U+0020-007E,U+00B7,U+2014,U+2018-2019,U+201C-201D,U+2026,U+3000-3002,U+300A-300D,U+4E00,U+4E0A,U+4E16,U+4E2A,U+4E3A,U+4E50,U+4EB2,U+4ECA,U+4EE5,U+4F60,U+4FE1,U+5019,U+5065,U+5149,U+518D,U+5199,U+5230,U+53BB,U+53CB,U+53D1,U+53EA,U+5439,U+5566,U+591A,U+591C,U+5929,U+5982,U+5B8C,U+5BF9,U+5C01,U+5C81,U+5E0C,U+5E74,U+5EB7,U+5F00,U+5F85,U+5F88,U+5FEB,U+60F3,U+613F,U+6162,U+6240,U+653E,U+65B0,U+65E5,U+65F6,U+662F,U+665A,U+6708-6709,U+670B,U+671B,U+671F,U+67D4,U+68A6,U+6B21,U+6E29,U+706D,U+70B9,U+70DB,U+70DF,U+71C3,U+7231,U+751F,U+754C,U+7684,U+76F4,U+7EA6,U+7EB8,U+7ED9,U+800C,U+80FD,U+81F3,U+82B1,U+843D,U+8721,U+88AB,U+8BB8,U+8BDD,U+8BF4,U+8BFB,U+8FD9,U+90FD,U+FF01,U+FF08-FF09,U+FF0C,U+FF1A-FF1B,U+FF1F;
+}
+
 /* ============ 全局夜空主题 ============ */
 :root {
   --night-1: #0b1026;
@@ -45,7 +69,7 @@ html {
 }
 
 body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+  font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', serif;
   color: var(--paper);
   background: var(--night-1);
   overflow-x: hidden;
@@ -62,7 +86,8 @@ button {
 }
 
 .hand {
-  font-family: 'Dancing Script', cursive;
+  /* Dancing Script 只含拉丁字形，中文自动落到后面的楷体 */
+  font-family: 'Dancing Script', 'LXGW WenKai', cursive;
 }
 
 /* ============ 通用动画 ============ */
