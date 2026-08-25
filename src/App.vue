@@ -285,23 +285,23 @@ function resetCake() {
   animation: opening-img 3.4s var(--ease-out) 0.1s both;
 }
 
-/* 整张飞入 → 停留 → 由大到小慢慢消失 */
+/* 从屏幕外飞入（zoom in），不旋转 → 停留 → 由大到小慢慢消失 */
 @keyframes opening-img {
   0% {
     opacity: 0;
-    transform: translateY(-70px) scale(1.25) rotate(-6deg);
+    transform: translateY(-60px) scale(0.4);
   }
-  22% {
+  24% {
     opacity: 1;
-    transform: translateY(0) scale(1) rotate(0);
+    transform: translateY(0) scale(1);
   }
   70% {
     opacity: 1;
-    transform: scale(1) rotate(0);
+    transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(0.15) rotate(4deg);
+    transform: scale(0.2);
   }
 }
 
@@ -404,9 +404,8 @@ function resetCake() {
   }
 
   .scene {
-    padding: 5vh 0 3vh;
-    justify-content: flex-start;
-    padding-top: 9vh;
+    padding: 4vh 0;
+    justify-content: center;
   }
 
   .kicker {

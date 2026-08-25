@@ -9,8 +9,6 @@ const canvasRef = ref(null)
 
 const COLORS = ['#ffd166', '#ff6b9d', '#4ecdc4', '#b388ff', '#ff9f68', '#8ac6ff']
 
-// Cap DPR: a 3x phone would quadruple fill cost for no visible gain.
-const DPR = Math.min(window.devicePixelRatio || 1, 2)
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Hard ceiling so held-down taps can never grind the frame loop down.
@@ -222,13 +220,17 @@ function launch(x) {
 function resize() {
   const canvas = canvasRef.value
   if (!canvas) return
-  W = canvas.offsetWidth
-  H = canvas.offsetHeight
-  canvas.width = Math.round(W * DPR)
-  canvas.height = Math.round(H * DPR)
+  // 用 getBoundingClientRect 拿精确 CSS 尺寸（微信缩放/地址栏下更稳），
+  // DPR 每次现算，避免高分屏/微信里 canvas 被拉伸变形
+  const rect = canvas.getBoundingClientRect()
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  W = rect.width
+  H = rect.height
+  canvas.width = Math.round(W * dpr)
+  canvas.height = Math.round(H * dpr)
   ctx = canvas.getContext('2d')
   // Draw in CSS pixels: velocities and gravity stay identical across DPRs.
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
 function frame() {
@@ -313,6 +315,10 @@ function salute() {
 onMounted(() => {
   resize()
   window.addEventListener('resize', resize)
+  // 微信等内置浏览器地址栏收起/展开会改视口高度，实时纠正 canvas 尺寸
+  if (typeof ResizeObserver !== 'undefined' && canvasRef.value) {
+    new ResizeObserver(() => resize()).observe(canvasRef.value)
+  }
   document.addEventListener('visibilitychange', onVisibility)
   frame()
   if (!REDUCED) launch()
