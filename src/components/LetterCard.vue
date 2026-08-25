@@ -5,12 +5,13 @@
         <p class="content" :class="{ 'content--instant': instant }"><span
             v-for="(c, i) in chars"
             :key="i"
-            class="ch"
+            :class="charClass(i)"
           >{{ c }}</span><span v-if="typing" class="caret"></span></p>
         <Transition name="fade">
           <div v-if="!typing" class="sign">
-            <p class="sign-name hand">{{ config.sign }}</p>
+            <p class="sign-name hand">{{ signPrefix }}<span class="sign-em">{{ signEm }}</span></p>
             <p class="sign-date">{{ dateText }}</p>
+            <div class="cat-seal" aria-hidden="true"><img src="/media/51d03b.webp" alt="" /></div>
           </div>
         </Transition>
       </div>
@@ -37,6 +38,17 @@ const typing = ref(true)
 const instant = ref(false)
 
 const fullText = computed(() => config.messages.join('\n\n'))
+
+// 正文里的强调词（加粗放大变色）
+const em = config.highlight || ''
+const emStart = computed(() => fullText.value.indexOf(em))
+function charClass(i) {
+  return i >= emStart.value && i < emStart.value + em.length ? 'ch ch--em' : 'ch'
+}
+
+// 落款拆分出强调词
+const signEm = config.signHighlight || ''
+const signPrefix = config.sign.slice(0, config.sign.indexOf(signEm))
 
 const dateText = new Date().toLocaleDateString('zh-CN', {
   year: 'numeric',
@@ -145,6 +157,13 @@ function skip() {
   animation: stream-in 0.34s ease both;
 }
 
+/* 强调词：加粗放大变色 */
+.ch--em {
+  font-weight: 700;
+  font-size: 1.45em;
+  color: var(--gold);
+}
+
 @keyframes stream-in {
   from {
     opacity: 0;
@@ -181,11 +200,57 @@ function skip() {
 .sign {
   margin-top: 26px;
   text-align: right;
+  position: relative;
 }
 
 .sign-name {
   font-size: 30px;
   color: #6e3d4c;
+}
+
+.sign-em {
+  font-weight: 700;
+  font-size: 1.35em;
+  color: var(--rose);
+  margin-left: 4px;
+}
+
+/* 小猫圆形印戳：盖在落款日期上面 */
+.cat-seal {
+  position: absolute;
+  right: -6px;
+  bottom: -18px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #a03a4e;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(247, 239, 221, 0.5);
+  transform: rotate(10deg);
+  animation: seal-stamp 0.5s var(--ease-back) 0.4s both;
+  pointer-events: none;
+}
+
+.cat-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 盖章：由大而小、带一点旋转地“啪”一下盖上去 */
+@keyframes seal-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(10deg) scale(2.4);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(10deg) scale(1);
+  }
 }
 
 .sign-date {
@@ -265,6 +330,12 @@ function skip() {
 
   .sign-name {
     font-size: 26px;
+  }
+
+  .cat-seal {
+    width: 58px;
+    height: 58px;
+    bottom: -14px;
   }
 
   .next-btn {

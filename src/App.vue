@@ -132,7 +132,7 @@ function openEnvelope() {
   // so the scene swap starts while that letter is still rising.
   setTimeout(() => {
     scene.value = 'letter'
-  }, 1180)
+  }, 2100)
 }
 
 function goCake() {
@@ -271,25 +271,49 @@ function resetCake() {
 /* ===== 第一幕 ===== */
 .opening-photo {
   margin-bottom: 22px;
-  animation: opening-fly 0.9s var(--ease-back) 0.12s both;
+  overflow: hidden;
+  animation: opening-wrap 3.4s var(--ease-out) 0.1s both;
 }
 
 .opening-photo img {
-  width: min(200px, 52vw);
+  width: min(360px, 86vw);
   border-radius: 16px;
   border: 3px solid rgba(250, 246, 239, 0.4);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
   display: block;
+  animation: opening-img 3.4s var(--ease-out) 0.1s both;
 }
 
-@keyframes opening-fly {
+/* 整张飞入 → 停留 → 由大到小慢慢消失 */
+@keyframes opening-img {
   0% {
     opacity: 0;
-    transform: translateY(-80px) scale(0.45) rotate(-10deg);
+    transform: translateY(-70px) scale(1.25) rotate(-6deg);
   }
-  100% {
+  22% {
     opacity: 1;
     transform: translateY(0) scale(1) rotate(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15) rotate(4deg);
+  }
+}
+
+/* 图消失后容器收起，标题与信封上移填补 */
+@keyframes opening-wrap {
+  0%,
+  70% {
+    max-height: 60vh;
+  }
+  100% {
+    max-height: 0;
+    margin-bottom: 0;
+    opacity: 0;
   }
 }
 

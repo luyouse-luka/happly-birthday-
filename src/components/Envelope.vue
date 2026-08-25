@@ -65,11 +65,6 @@
         </radialGradient>
       </defs>
       </svg>
-
-      <!-- 小猫照做成圆形印戳，盖在信封右下角 -->
-      <div class="cat-seal" aria-hidden="true">
-        <img src="/media/51d03b.webp" alt="" />
-      </div>
     </div>
 
     <p class="hint" :class="{ 'hint--gone': opening }">点开信封，有写给你的信</p>
@@ -86,9 +81,9 @@ const photos = ['/media/734c7b.webp', '/media/b4ea5f.webp', '/media/e18ec0.webp'
 
 // 每张的散射方向与节奏：横向偏移、纵向偏移、旋转、延迟
 const scatter = [
-  { tx: '-120px', ty: '-165px', rot: '-16deg', delay: '0.06s' },
-  { tx: '0px', ty: '-210px', rot: '5deg', delay: '0.18s' },
-  { tx: '120px', ty: '-165px', rot: '18deg', delay: '0.30s' },
+  { tx: '-120px', ty: '-165px', rot: '-16deg', delay: '0.10s' },
+  { tx: '0px', ty: '-210px', rot: '5deg', delay: '0.30s' },
+  { tx: '120px', ty: '-165px', rot: '18deg', delay: '0.50s' },
 ]
 
 function photoStyle(i) {
@@ -127,44 +122,6 @@ function photoStyle(i) {
   justify-content: center;
 }
 
-/* ===== 小猫圆形印戳：盖在信封右下角 ===== */
-.cat-seal {
-  position: absolute;
-  right: 3%;
-  bottom: -5%;
-  width: 68px;
-  height: 68px;
-  z-index: 2;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 3px solid #a03a4e;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(247, 239, 221, 0.55);
-  transform: rotate(10deg);
-  animation: seal-stamp 0.55s var(--ease-back) 0.5s both;
-}
-
-.cat-seal img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* 盖章：由大而小、带一点旋转地“啪”一下盖上去 */
-@keyframes seal-stamp {
-  0% {
-    opacity: 0;
-    transform: rotate(10deg) scale(2.4);
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(10deg) scale(1);
-  }
-}
-
 /* ===== 人物照：打开信封时散射飘出 ===== */
 .burst-photo {
   position: absolute;
@@ -181,7 +138,7 @@ function photoStyle(i) {
 }
 
 .opening .burst-photo {
-  animation: photo-scatter 0.85s var(--ease-back) var(--delay) both;
+  animation: photo-scatter 1.4s var(--ease-back) var(--delay) both;
 }
 
 @keyframes photo-scatter {
@@ -341,11 +298,6 @@ function photoStyle(i) {
   .hint {
     font-size: 14px;
     letter-spacing: 1.5px;
-  }
-
-  .cat-seal {
-    width: 54px;
-    height: 54px;
   }
 
   .burst-photo {

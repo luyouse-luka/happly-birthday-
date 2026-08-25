@@ -345,20 +345,23 @@ function reset() {
 
 <!-- v-html 注入的内容无 scope 属性，用非 scoped 样式控制火焰动画 -->
 <style>
-/* ===== 蜡烛组：从底部放大，蜡烛比蛋糕更显眼 =====
-   必须等比缩放：非等比会让子元素火焰的 rotate 在父坐标系里变成斜切。 */
+/* ===== 蜡烛组：从底部放大 =====
+   非等比：scaleX 缩小让蜡烛更细，scaleY 保持 2 让长度不变。
+   （吹灭时火焰的 rotate 会有轻微斜切，但很短暂，可接受。） */
 .cake-art .candle-group {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scale(1.6);
+  transform: scale(1.5, 2);
 }
 
-/* ===== 火焰默认（未点燃）：隐藏 ===== */
+/* ===== 火焰默认（未点燃）：隐藏 =====
+   独立 scale 让火焰整体小一点，不占用 transform（动画要用）。 */
 .cake-art .flame-outer,
 .cake-art .flame-inner {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: 50% 88%;
+  scale: 0.75;
 }
 
 /* ===== 点燃：三根蜡烛错峰燃起，再各自摇曳 ===== */
