@@ -1,24 +1,26 @@
 <template>
   <div class="cake-scene" :class="state">
-    <!-- 点燃后的暖光光晕 -->
-    <div class="glow-halo" aria-hidden="true"></div>
+    <!-- 点燃后的暖光光晕：外层负责淡入，内层负责脉动 -->
+    <div class="glow-halo" aria-hidden="true"><span class="glow-core"></span></div>
 
     <!-- Fluent 3D 蛋糕（微软开源素材，MIT 许可） -->
     <div class="cake-art" v-html="cakeSvg"></div>
 
     <!-- 状态按钮 -->
-    <button v-if="state === 'unlit'" class="blow-btn lit-btn" @click="light">
+    <Transition name="btn-swap" mode="out-in">
+      <button v-if="state === 'unlit'" key="unlit" class="blow-btn lit-btn" @click="light">
       <svg viewBox="0 0 24 24" class="wind-icon"><path d="M12 2s5 6.2 5 11a5 5 0 0 1-10 0c0-1.6.7-3 1.8-4.2M12 13a2 2 0 0 0 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-      点燃蜡烛
-    </button>
-    <button v-else-if="state === 'lit'" class="blow-btn" @click="blow">
+        点燃蜡烛
+      </button>
+      <button v-else-if="state === 'lit'" key="lit" class="blow-btn" @click="blow">
       <svg viewBox="0 0 24 24" class="wind-icon"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h13a3 3 0 1 1-3 3M3 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-      许个愿，吹灭蜡烛
-    </button>
-    <button v-else class="again-btn" @click="reset">
+        许个愿，吹灭蜡烛
+      </button>
+      <button v-else key="blown" class="again-btn" @click="reset">
       <svg viewBox="0 0 24 24" class="wind-icon"><path d="M4 4v6h6M20 20v-6h-6M4.6 9.5A8 8 0 0 1 18.9 6M19.4 14.5A8 8 0 0 1 5.1 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      再点一次蜡烛
-    </button>
+        再点一次蜡烛
+      </button>
+    </Transition>
   </div>
 </template>
 
@@ -66,10 +68,11 @@ const cakeSvg = computed(() => {
   for (const [id, cls] of flames) {
     s = s.replace(`fill="url(#${id})"`, `class="${cls}" fill="url(#${id})"`)
   }
+  // 烛焰被 candle-group 放大 1.5 倍后顶端在 y≈-2，烟就从那里起
   const smoke =
-    '<circle class="smoke smoke-1" cx="10.1" cy="-3.6" r="1.1" fill="#9b93a5" opacity="0"/>' +
-    '<circle class="smoke smoke-2" cx="16.6" cy="-3.6" r="1.1" fill="#9b93a5" opacity="0"/>' +
-    '<circle class="smoke smoke-3" cx="23.1" cy="-3.6" r="1.1" fill="#9b93a5" opacity="0"/>'
+    '<circle class="smoke smoke-1" cx="10.1" cy="-1.6" r="1" fill="#9b93a5" opacity="0"/>' +
+    '<circle class="smoke smoke-2" cx="16.6" cy="-1.6" r="1" fill="#9b93a5" opacity="0"/>' +
+    '<circle class="smoke smoke-3" cx="23.1" cy="-1.6" r="1" fill="#9b93a5" opacity="0"/>'
   s = s.replace('</defs></g></svg>', `</defs>${smoke}</g></svg>`)
   return s
 })
@@ -101,8 +104,17 @@ function reset() {
 .cake-art :deep(svg) {
   width: min(320px, 78vw);
   height: auto;
+  /* candle-group 放大后火焰顶端在 viewBox 之外，不放开就被裁成平顶，烟也看不见 */
+  overflow: visible;
   filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45));
-  animation: fade-in-cake 0.9s ease-out both, float-soft 4.5s ease-in-out 0.9s infinite;
+  animation: fade-in-cake 0.9s var(--ease-out) both, float-soft 4.5s ease-in-out 0.9s infinite;
+  transition: filter 0.7s ease;
+}
+
+/* 点燃后蛋糕本身也被烛光照亮一点 */
+.lit .cake-art :deep(svg) {
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 22px rgba(255, 184, 78, 0.4))
+    brightness(1.06);
 }
 
 @keyframes fade-in-cake {
@@ -116,27 +128,76 @@ function reset() {
   }
 }
 
-/* 暖光光晕 */
+/* 被吹到的那一下：蛋糕轻轻晃一晃 */
+.blown .cake-art {
+  animation: cake-nudge 0.55s var(--ease-out);
+}
+
+@keyframes cake-nudge {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(4px) rotate(0.7deg);
+  }
+  55% {
+    transform: translateX(-3px) rotate(-0.5deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+}
+
+/* ===== 暖光光晕 =====
+   外层只做淡入淡出，内层单独跑脉动。
+   两者写在同一元素上时，animation 的关键帧会压掉 transition，淡入就没了。 */
 .glow-halo {
   position: absolute;
   top: 12%;
   width: 340px;
   height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 209, 102, 0.4) 0%, rgba(255, 184, 78, 0.14) 45%, transparent 70%);
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.75s ease;
   pointer-events: none;
+}
+
+.glow-core {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 209, 102, 0.42) 0%,
+    rgba(255, 184, 78, 0.15) 45%,
+    transparent 70%
+  );
+  transform: scale(0.86);
+  transition: transform 0.75s var(--ease-out);
 }
 
 .lit .glow-halo {
   opacity: 1;
-  animation: halo-pulse 2.6s ease-in-out infinite;
+}
+
+.lit .glow-core {
+  animation: halo-pulse 2.6s ease-in-out 0.75s infinite;
+  transform: scale(1);
+}
+
+/* 吹灭时光晕要比蜡烛稍快收掉，不然烛火没了光还亮着 */
+.blown .glow-halo {
+  transition: opacity 0.4s ease;
 }
 
 @keyframes halo-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.75; }
-  50% { transform: scale(1.12); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.13);
+  }
 }
 
 /* ===== 按钮 ===== */
@@ -152,17 +213,30 @@ function reset() {
   border: none;
   border-radius: 999px;
   box-shadow: 0 10px 30px rgba(255, 209, 102, 0.35);
-  transition: all 0.22s ease;
+  transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) ease;
   font-weight: 600;
 }
 
-.blow-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 38px rgba(255, 209, 102, 0.5);
+@media (hover: hover) {
+  .blow-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 38px rgba(255, 209, 102, 0.5);
+  }
+
+  .lit-btn:hover {
+    box-shadow: 0 14px 38px rgba(255, 107, 157, 0.55);
+  }
+
+  .again-btn:hover {
+    border-color: rgba(250, 246, 239, 0.65);
+    transform: translateY(-2px);
+  }
 }
 
+/* 保留 hover 的位移再叠按下，避免按下瞬间弹回原位 */
 .blow-btn:active {
-  transform: scale(0.96);
+  transform: translateY(-1px) scale(0.97);
+  transition-duration: var(--t-fast);
 }
 
 .lit-btn {
@@ -170,8 +244,42 @@ function reset() {
   box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
 }
 
-.lit-btn:hover {
-  box-shadow: 0 14px 38px rgba(255, 107, 157, 0.55);
+/* 未点燃时按钮呼吸一下，提示这里可以点。
+   呼吸必须画在伪元素上：无限动画挂在按钮本身会让 Vue 的 Transition
+   按 animation 计时去等 animationend，而 infinite 永远等不到，
+   out-in 的离场就永久挂起、新按钮再也进不来。 */
+.blow-btn {
+  position: relative;
+  isolation: isolate;
+}
+
+.lit-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+  animation: btn-breathe 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btn-breathe {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+    opacity: 0.9;
+  }
+  50% {
+    box-shadow: 0 14px 42px rgba(255, 107, 157, 0.66);
+    opacity: 1;
+  }
+}
+
+/* 双保险：过渡期间宿主元素上不得有任何动画干扰计时 */
+.btn-swap-enter-active,
+.btn-swap-leave-active {
+  animation: none !important;
 }
 
 .again-btn {
@@ -185,13 +293,29 @@ function reset() {
   background: transparent;
   border: 1px solid rgba(250, 246, 239, 0.35);
   border-radius: 999px;
-  transition: all 0.22s ease;
+  transition: transform var(--t-base) var(--ease-out), border-color var(--t-base) ease;
   font-weight: 600;
 }
 
-.again-btn:hover {
-  border-color: rgba(250, 246, 239, 0.65);
-  transform: translateY(-2px);
+.again-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: var(--t-fast);
+}
+
+/* 按钮换挡：旧的先退，新的再进 */
+.btn-swap-enter-active {
+  transition: opacity 0.26s ease, transform 0.32s var(--ease-back);
+}
+.btn-swap-leave-active {
+  transition: opacity 0.16s ease, transform 0.16s var(--ease-in);
+}
+.btn-swap-enter-from {
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+}
+.btn-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
 }
 
 .wind-icon {
@@ -224,17 +348,28 @@ function reset() {
   transform-origin: 50% 88%;
 }
 
-/* ===== 点燃：弹性燃起 + 持续摇曳 ===== */
+/* ===== 点燃：三根蜡烛错峰燃起，再各自摇曳 ===== */
 .lit .cake-art .flame-outer {
   animation:
-    light-up 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    flicker-outer 0.42s ease-in-out 0.65s infinite alternate;
+    light-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    flicker-outer 0.42s ease-in-out infinite alternate;
 }
 
 .lit .cake-art .flame-inner {
   animation:
-    light-up 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    flicker-inner 0.5s ease-in-out 0.65s infinite alternate;
+    light-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    flicker-inner 0.5s ease-in-out infinite alternate;
+}
+
+/* 逐根点着，比三根同时亮更像真的被点燃 */
+.lit .cake-art .flame-1 {
+  animation-delay: 0s, 0.6s;
+}
+.lit .cake-art .flame-2 {
+  animation-delay: 0.16s, 0.76s;
+}
+.lit .cake-art .flame-3 {
+  animation-delay: 0.32s, 0.92s;
 }
 
 @keyframes light-up {
@@ -255,26 +390,52 @@ function reset() {
   }
 }
 
+/* 摇曳带一点水平位移，纯旋转看着像在原地抖 */
 @keyframes flicker-outer {
-  from { transform: rotate(-4deg) scale(0.95); }
-  to { transform: rotate(4.5deg) scale(1.07); }
+  from {
+    transform: rotate(-4deg) translateX(-0.3px) scale(0.95);
+  }
+  to {
+    transform: rotate(4.5deg) translateX(0.3px) scale(1.07);
+  }
 }
 
 @keyframes flicker-inner {
-  from { transform: rotate(-2.5deg) scale(0.93); }
-  to { transform: rotate(3deg) scale(1.05); }
+  from {
+    transform: rotate(-2.5deg) scale(0.93);
+  }
+  to {
+    transform: rotate(3deg) scale(1.05);
+  }
 }
 
-/* ===== 吹灭：收缩熄灭 + 冒烟 ===== */
+/* ===== 吹灭：被吹歪 → 缩灭，三根依次 ===== */
 .blown .cake-art .flame-outer,
 .blown .cake-art .flame-inner {
-  animation: blow-out 0.4s ease-in forwards;
+  animation: blow-out 0.42s ease-in forwards;
+}
+
+.blown .cake-art .flame-1 {
+  animation-delay: 0s;
+}
+.blown .cake-art .flame-2 {
+  animation-delay: 0.07s;
+}
+.blown .cake-art .flame-3 {
+  animation-delay: 0.14s;
 }
 
 @keyframes blow-out {
-  to {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.9;
+    transform: rotate(26deg) translateX(1.2px) scale(0.8, 1.1);
+  }
+  100% {
     opacity: 0;
-    transform: translateY(8%) scale(0.12);
+    transform: rotate(34deg) translateY(8%) scale(0.12);
   }
 }
 
@@ -283,17 +444,31 @@ function reset() {
 }
 
 .blown .cake-art .smoke {
-  animation: smoke-rise 2s ease-out forwards;
+  animation: smoke-rise 2.2s ease-out forwards;
+}
+
+/* 烟跟着各自那根蜡烛灭的时间起 */
+.blown .cake-art .smoke-1 {
+  animation-delay: 0.3s;
+}
+.blown .cake-art .smoke-2 {
+  animation-delay: 0.37s;
+}
+.blown .cake-art .smoke-3 {
+  animation-delay: 0.44s;
 }
 
 @keyframes smoke-rise {
   0% {
-    opacity: 0.55;
+    opacity: 0;
     transform: translateY(0) scale(0.5);
+  }
+  18% {
+    opacity: 0.5;
   }
   100% {
     opacity: 0;
-    transform: translateY(-320%) scale(3);
+    transform: translateY(-260%) translateX(22%) scale(2.6);
   }
 }
 </style>

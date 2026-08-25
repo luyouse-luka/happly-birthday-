@@ -3,7 +3,7 @@
     <!-- 全屏烟花背景（点击任意处也可放烟花） -->
     <FireworksCanvas ref="fwRef" />
 
-    <!-- 夜空装饰：月亮与星星 -->
+    <!-- 夜空装饰：月亮、星星与流星 -->
     <div class="sky" aria-hidden="true">
       <svg class="moon" viewBox="0 0 80 80">
         <defs>
@@ -22,39 +22,59 @@
         v-for="s in stars"
         :key="s.id"
         class="star"
-        :style="{ left: s.left, top: s.top, animationDelay: s.delay, width: s.size + 'px', height: s.size + 'px' }"
+        :style="{
+          left: s.left,
+          top: s.top,
+          animationDelay: s.delay,
+          animationDuration: s.dur,
+          width: s.size + 'px',
+          height: s.size + 'px',
+        }"
+      ></span>
+      <span
+        v-for="m in meteors"
+        :key="'m' + m.id"
+        class="meteor"
+        :style="{ left: m.left, top: m.top, animationDelay: m.delay, animationDuration: m.dur }"
       ></span>
     </div>
 
-    <!-- 第一幕：信封 -->
-    <Transition name="scene">
-      <section v-if="scene === 'envelope'" class="scene" key="envelope">
-        <p class="kicker">A LITTLE SURPRISE FOR YOU</p>
-        <h1 class="title hand">Happy Birthday</h1>
-        <Envelope :opening="envelopeOpened" @click="openEnvelope" />
-      </section>
-    </Transition>
+    <!-- 三幕叠在同一网格单元：离场的一幕不再挤占入场那幕的布局 -->
+    <main class="stage">
+      <!-- 第一幕：信封 -->
+      <Transition name="scene">
+        <section v-if="scene === 'envelope'" class="scene" key="envelope">
+          <p class="kicker">A LITTLE SURPRISE FOR YOU</p>
+          <h1 class="title hand">Happy Birthday</h1>
+          <Envelope :opening="envelopeOpened" @click="openEnvelope" />
+        </section>
+      </Transition>
 
-    <!-- 第二幕：读信 -->
-    <Transition name="scene">
-      <section v-if="scene === 'letter'" class="scene" key="letter">
-        <LetterCard @next="scene = 'cake'" />
-      </section>
-    </Transition>
+      <!-- 第二幕：读信 -->
+      <Transition name="scene">
+        <section v-if="scene === 'letter'" class="scene scene--drop" key="letter">
+          <LetterCard @next="goCake" />
+        </section>
+      </Transition>
 
-    <!-- 第三幕：蛋糕许愿 -->
-    <Transition name="scene">
-      <section v-if="scene === 'cake'" class="scene" key="cake">
-        <p class="wish-text">{{ celebrated ? '愿望一定会实现' : '读完信了，许个愿吧' }}</p>
-        <CakeScene @blow="celebrate" @reset="resetCake" />
-        <Transition name="zoom">
-          <h2 v-if="celebrated" class="hand grand-title">
-            Happy Birthday
-            <span class="grand-name">{{ config.name }}</span>
-          </h2>
-        </Transition>
-      </section>
-    </Transition>
+      <!-- 第三幕：蛋糕许愿 -->
+      <Transition name="scene">
+        <section v-if="scene === 'cake'" class="scene" key="cake">
+          <Transition name="swap" mode="out-in">
+            <p class="wish-text" :key="celebrated">
+              {{ celebrated ? '愿望一定会实现' : '读完信了，许个愿吧' }}
+            </p>
+          </Transition>
+          <CakeScene @blow="celebrate" @reset="resetCake" />
+          <Transition name="zoom">
+            <h2 v-if="celebrated" class="hand grand-title">
+              Happy Birthday
+              <span class="grand-name">{{ config.name }}</span>
+            </h2>
+          </Transition>
+        </section>
+      </Transition>
+    </main>
 
     <footer class="footer">Made with ♥ · Vue 3</footer>
   </div>
@@ -74,28 +94,56 @@ const envelopeOpened = ref(false)
 const celebrated = ref(false)
 const fwRef = ref(null)
 
-// 静态星星（随机分布）
-const stars = Array.from({ length: 26 }, (_, i) => ({
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Seeded LCG: a fixed sky every load, but without the diagonal banding that
+// `(i * 37) % 98` produced.
+function rand(seed) {
+  let s = seed
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
+}
+
+const starRand = rand(20260825)
+const stars = Array.from({ length: 46 }, (_, i) => ({
   id: i,
-  left: `${(i * 37 + 13) % 98}%`,
-  top: `${(i * 53 + 7) % 55}%`,
-  delay: `${(i % 7) * 0.5}s`,
-  size: 1.5 + (i % 3),
+  left: `${(starRand() * 98).toFixed(2)}%`,
+  top: `${(starRand() * 88).toFixed(2)}%`,
+  delay: `${(starRand() * 4).toFixed(2)}s`,
+  dur: `${(2.2 + starRand() * 2.6).toFixed(2)}s`,
+  size: +(1.2 + starRand() * 2).toFixed(2),
 }))
+
+const meteorRand = rand(77)
+const meteors = reduced
+  ? []
+  : Array.from({ length: 3 }, (_, i) => ({
+      id: i,
+      left: `${(10 + meteorRand() * 60).toFixed(1)}%`,
+      top: `${(meteorRand() * 30).toFixed(1)}%`,
+      delay: `${(i * 6 + meteorRand() * 5).toFixed(1)}s`,
+      dur: `${(2.4 + meteorRand() * 1.6).toFixed(1)}s`,
+    }))
 
 function openEnvelope() {
   if (envelopeOpened.value) return
   envelopeOpened.value = true
+  // Wait out the flap (0.65s) plus the letter sliding clear of the envelope,
+  // so the scene swap starts while that letter is still rising.
   setTimeout(() => {
     scene.value = 'letter'
-  }, 950)
+  }, 1180)
+}
+
+function goCake() {
+  scene.value = 'cake'
 }
 
 function celebrate() {
   celebrated.value = true
-  // 烟花齐射
+  // Rockets start with the puff of smoke; confetti lands a beat later so the
+  // candles are visibly out before the screen fills.
   fwRef.value?.salute()
-  // 彩带
+
   const base = {
     spread: 80,
     ticks: 240,
@@ -104,12 +152,15 @@ function celebrate() {
     startVelocity: 36,
     colors: ['#ffd166', '#ff6b9d', '#4ecdc4', '#b388ff', '#ff9f68'],
     zIndex: 60,
+    disableForReducedMotion: true,
   }
-  confetti({ ...base, particleCount: 120, origin: { x: 0.12, y: 0.7 } })
-  confetti({ ...base, particleCount: 120, origin: { x: 0.88, y: 0.7 } })
+  setTimeout(() => {
+    confetti({ ...base, particleCount: 120, origin: { x: 0.12, y: 0.7 } })
+    confetti({ ...base, particleCount: 120, origin: { x: 0.88, y: 0.7 } })
+  }, 220)
   setTimeout(() => {
     confetti({ ...base, particleCount: 70, shapes: ['star'], spread: 110, origin: { x: 0.5, y: 0.4 } })
-  }, 300)
+  }, 560)
 }
 
 function resetCake() {
@@ -121,6 +172,7 @@ function resetCake() {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -153,12 +205,60 @@ function resetCake() {
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
 }
 
-/* ===== 场景布局 ===== */
-.scene {
+.meteor {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  animation: meteor-fall 3s linear infinite;
+}
+
+/* The tail is drawn backwards along the travel direction. */
+.meteor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 90px;
+  height: 1px;
+  transform: translateY(-50%) rotate(-45deg);
+  transform-origin: right center;
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.8), transparent);
+}
+
+@keyframes meteor-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-260px, 260px, 0);
+  }
+}
+
+/* ===== 场景舞台 ===== */
+.stage {
   position: relative;
   z-index: 2;
   flex: 1;
   width: min(560px, 94vw);
+  display: grid;
+}
+
+.scene {
+  /* All three acts share one cell — no reflow when two overlap mid-transition. */
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -210,28 +310,58 @@ function resetCake() {
 }
 
 /* ===== 场景切换 ===== */
-.scene-enter-active,
+.scene-enter-active {
+  /* Held back so the outgoing act has cleared before this one arrives. */
+  transition: opacity 0.55s ease 0.18s, transform 0.62s var(--ease-out) 0.18s;
+}
+
 .scene-leave-active {
-  transition: all 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: opacity 0.36s ease, transform 0.44s var(--ease-in);
 }
 
 .scene-enter-from {
   opacity: 0;
-  transform: translateY(34px);
+  transform: translateY(34px) scale(0.985);
 }
 
 .scene-leave-to {
   opacity: 0;
-  transform: translateY(-26px);
+  transform: translateY(-26px) scale(0.985);
 }
 
-/* 庆祝标题弹入 */
+/* 信纸那幕从上方来：上一幕的信纸是往上飘走的，方向要接得住 */
+.scene--drop.scene-enter-from {
+  transform: translateY(-26px) scale(0.985);
+}
+
+/* 庆祝标题弹入 / 收回 */
 .zoom-enter-active {
-  transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.5s ease, transform 0.7s var(--ease-back);
+}
+.zoom-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-in);
 }
 .zoom-enter-from {
   opacity: 0;
   transform: scale(0.5);
+}
+.zoom-leave-to {
+  opacity: 0;
+  transform: scale(0.8) translateY(10px);
+}
+
+/* 许愿文案交替 */
+.swap-enter-active,
+.swap-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-out);
+}
+.swap-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.swap-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 /* ===== 页脚 ===== */

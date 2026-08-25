@@ -19,6 +19,14 @@
   --paper: #faf6ef;
   --ink: #3a2d3f;
   --ink-soft: #7a6a7e;
+
+  /* 统一缓动与时长，组件一律引用，不各自填 0.3s ease */
+  --t-fast: 0.18s;
+  --t-base: 0.26s;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 * {
@@ -30,6 +38,10 @@
 html,
 body {
   height: 100%;
+}
+
+html {
+  background: var(--night-1);
 }
 
 body {
@@ -95,5 +107,17 @@ button {
   }
   50% {
     filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.9));
+  }
+}
+
+/* ============ 尊重系统的「减少动效」偏好 ============ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

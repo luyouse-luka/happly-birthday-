@@ -1,6 +1,6 @@
 <template>
   <div class="letter-wrap">
-    <div class="letter">
+    <div class="letter" :class="{ 'letter--typing': typing }" @click="skip">
       <div class="letter-head">
         <svg viewBox="0 0 60 60" class="head-icon">
           <path d="M30 8 C30 8 12 22 12 36 C12 48 21 54 30 54 C39 54 48 48 48 36 C48 22 30 8 30 8 Z" fill="none" stroke="#c9a86a" stroke-width="2" />
@@ -11,10 +11,7 @@
 
       <div class="letter-body">
         <p class="dear hand">Dear {{ config.name }},</p>
-        <p class="content">
-          <span v-for="(ch, i) in typed" :key="i">{{ ch }}</span>
-          <span v-if="typing" class="caret"></span>
-        </p>
+        <p class="content">{{ typed }}<span v-if="typing" class="caret"></span></p>
         <Transition name="fade">
           <div v-if="!typing" class="sign">
             <p class="sign-name hand">{{ config.sign }}</p>
@@ -24,15 +21,17 @@
       </div>
     </div>
 
-    <button v-if="!typing" class="next-btn" @click="$emit('next')">
-      读完啦，去点蜡烛许愿
-      <svg viewBox="0 0 24 24" class="arrow"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </button>
+    <Transition name="rise">
+      <button v-if="!typing" class="next-btn" @click="$emit('next')">
+        读完啦，去点蜡烛许愿
+        <svg viewBox="0 0 24 24" class="arrow"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </Transition>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import config from '../config'
 
 const emit = defineEmits(['next'])
@@ -48,21 +47,36 @@ const dateText = new Date().toLocaleDateString('zh-CN', {
   day: 'numeric',
 })
 
+let timer = 0
+
 // 打字机效果：逐字显示
 onMounted(() => {
   let i = 0
   const text = fullText.value
   const tick = () => {
+    if (!typing.value) return
     if (i < text.length) {
       // 一次吐 1~3 个字，模拟打字节奏
       typed.value = text.slice(0, (i += 1 + ((Math.random() * 2) | 0)))
-      setTimeout(tick, 55 + ((Math.random() * 60) | 0))
+      // 标点后停久一点，读起来才有句读
+      const pause = '，。！？、；：'.includes(text[i - 1]) ? 260 : 0
+      timer = setTimeout(tick, 55 + ((Math.random() * 60) | 0) + pause)
     } else {
       typing.value = false
     }
   }
-  setTimeout(tick, 500)
+  timer = setTimeout(tick, 500)
 })
+
+onBeforeUnmount(() => clearTimeout(timer))
+
+// 点一下直接看全文，不必等打完
+function skip() {
+  if (!typing.value) return
+  clearTimeout(timer)
+  typed.value = fullText.value
+  typing.value = false
+}
 </script>
 
 <style scoped>
@@ -83,6 +97,24 @@ onMounted(() => {
   padding: 30px 34px 34px;
   position: relative;
   color: var(--ink);
+  transform-origin: 50% 0;
+  animation: letter-land 0.8s var(--ease-out) 0.06s both;
+}
+
+/* 上一幕信纸往上飘出画面，这里从上方放大落定，两幕接上 */
+@keyframes letter-land {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.9) rotate(-1.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+.letter--typing {
+  cursor: pointer;
 }
 
 /* 撕边效果（位于卡片外缘，不影响正文） */
@@ -141,7 +173,17 @@ onMounted(() => {
   background: #b04a5e;
   margin-left: 2px;
   vertical-align: -0.15em;
-  animation: twinkle 0.9s ease-in-out infinite;
+  animation: caret-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 .sign {
@@ -162,7 +204,7 @@ onMounted(() => {
 }
 
 .fade-enter-active {
-  transition: all 0.8s ease 0.2s;
+  transition: opacity 0.8s ease 0.2s, transform 0.8s var(--ease-out) 0.2s;
 }
 .fade-enter-from {
   opacity: 0;
@@ -181,18 +223,40 @@ onMounted(() => {
   border: 1px solid rgba(250, 246, 239, 0.28);
   border-radius: 999px;
   backdrop-filter: blur(8px);
-  transition: all 0.25s ease;
+  transition: background var(--t-base) ease, border-color var(--t-base) ease,
+    transform var(--t-base) var(--ease-out);
 }
 
-.next-btn:hover {
-  background: rgba(250, 246, 239, 0.16);
-  border-color: rgba(250, 246, 239, 0.5);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .next-btn:hover {
+    background: rgba(250, 246, 239, 0.16);
+    border-color: rgba(250, 246, 239, 0.5);
+    transform: translateY(-2px);
+  }
+
+  .next-btn:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+
+.next-btn:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: var(--t-fast);
+}
+
+/* 打完字按钮才升起来 */
+.rise-enter-active {
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-back);
+}
+.rise-enter-from {
+  opacity: 0;
+  transform: translateY(16px) scale(0.94);
 }
 
 .arrow {
   width: 17px;
   height: 17px;
+  transition: transform var(--t-base) var(--ease-out);
 }
 
 /* ===== 移动端 ===== */

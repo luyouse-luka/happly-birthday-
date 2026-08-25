@@ -1,6 +1,9 @@
 <template>
   <div class="envelope-stage" :class="{ opening }">
-    <svg
+    <div class="env-holder">
+      <!-- 从信封背后升起并飘出，填掉翻盖结束到切场景之间的空档 -->
+      <div class="letter-slip" aria-hidden="true"></div>
+      <svg
       class="envelope-svg"
       viewBox="0 0 320 220"
       fill="none"
@@ -49,9 +52,10 @@
           <stop offset="1" stop-color="#8a2d41" />
         </radialGradient>
       </defs>
-    </svg>
+      </svg>
+    </div>
 
-    <p v-if="!opening" class="hint">点开信封，有写给你的信</p>
+    <p class="hint" :class="{ 'hint--gone': opening }">点开信封，有写给你的信</p>
   </div>
 </template>
 
@@ -73,24 +77,110 @@ defineProps({
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 翻盖开始就停住漂浮，否则信封一边飘一边翻 */
+.envelope-stage.opening {
+  animation: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.env-holder {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
 .envelope-svg {
+  position: relative;
+  z-index: 1;
   width: min(320px, 76vw);
   filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.45));
-  transition: transform 0.3s ease;
+  transition: transform var(--t-base) var(--ease-out);
+  /* rotateX 需要透视，否则翻盖只是被压扁 */
+  perspective: 900px;
 }
 
-.envelope-stage:hover .envelope-svg {
-  transform: translateY(-6px) scale(1.02);
+@media (hover: hover) {
+  .envelope-stage:not(.opening):hover .envelope-svg {
+    transform: translateY(-6px) scale(1.02);
+  }
 }
 
-/* 封盖翻转动画 */
-.env-flap {
+.envelope-stage:not(.opening):active .envelope-svg {
+  transform: translateY(-2px) scale(0.99);
+}
+
+/* ===== 抽出的信纸：藏在信封后面，翻盖到一半时升起 ===== */
+.letter-slip {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 6%;
+  width: 60%;
+  aspect-ratio: 5 / 6;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(170deg, #fffdf8 0%, #f7efdd 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.92);
+  /* 信纸上的横线，避免是一块纯色板 */
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 13px,
+      rgba(122, 106, 126, 0.22) 13px 14px
+    ),
+    linear-gradient(170deg, #fffdf8 0%, #f7efdd 100%);
+  background-position: 0 22px, 0 0;
+  background-size: 74% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.opening .letter-slip {
+  animation: slip-out 1s var(--ease-out) 0.34s both;
+}
+
+@keyframes slip-out {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -74%) scale(1) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -104%) scale(1.05) rotate(-2.5deg);
+  }
+}
+
+/* 信纸走后信封自己沉下去，交棒给下一幕 */
+.opening .envelope-svg {
+  animation: env-settle 0.55s var(--ease-in) 0.62s both;
+}
+
+@keyframes env-settle {
+  to {
+    transform: translateY(14px) scale(0.96);
+    opacity: 0.55;
+  }
+}
+
+/* ===== 封盖翻转 ===== */
+.env-flap,
+.seal {
+  /* view-box：transform-origin 直接用 viewBox 坐标，对准折痕线 */
+  transform-box: view-box;
   transform-origin: 160px 38px;
-  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
-  transform-box: fill-box;
+  transition: transform 0.65s var(--ease-in-out-strong);
 }
 
-.opening .env-flap {
+.opening .env-flap,
+.opening .seal {
   transform: rotateX(-178deg);
 }
 
@@ -103,15 +193,25 @@ defineProps({
   opacity: 1;
 }
 
-/* 火漆印随封盖一起翻开 */
+/* 火漆印在翻盖过程中先弹一下再随盖翻走 */
 .seal {
-  transform-origin: 160px 38px;
-  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
-  transform-box: fill-box;
+  transition: transform 0.65s var(--ease-in-out-strong);
 }
 
 .opening .seal {
-  transform: rotateX(-178deg);
+  animation: seal-pop 0.34s var(--ease-back) both;
+}
+
+@keyframes seal-pop {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .hint {
@@ -119,6 +219,14 @@ defineProps({
   color: rgba(250, 246, 239, 0.88);
   letter-spacing: 2px;
   animation: twinkle 2.4s ease-in-out infinite;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-in);
+}
+
+/* 淡出而不是直接消失，免得提示词在翻盖同帧突兀不见 */
+.hint--gone {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: none;
 }
 
 @media (max-width: 480px) {
