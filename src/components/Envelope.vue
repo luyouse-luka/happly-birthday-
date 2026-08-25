@@ -1,5 +1,5 @@
 <template>
-  <div class="envelope-stage" :class="{ opening }">
+  <div class="envelope-stage" :class="{ opening }" @mousemove="onTilt" @mouseleave="resetTilt">
     <div class="env-holder">
       <!-- 从信封背后升起并飘出，填掉翻盖结束到切场景之间的空档 -->
       <div class="letter-slip" aria-hidden="true"></div>
@@ -17,6 +17,7 @@
 
       <svg
       class="envelope-svg"
+      :style="{ '--tilt-x': tiltX + 'deg', '--tilt-y': tiltY + 'deg' }"
       viewBox="0 0 320 220"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -72,9 +73,27 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
 defineProps({
   opening: Boolean,
 })
+
+// 桌面端：信封随鼠标轻微 3D 倾斜（移动端无 hover，不影响）
+const tiltX = ref(0)
+const tiltY = ref(0)
+
+function onTilt(e) {
+  const r = e.currentTarget.getBoundingClientRect()
+  const px = (e.clientX - r.left) / r.width - 0.5
+  const py = (e.clientY - r.top) / r.height - 0.5
+  tiltX.value = +(py * -10).toFixed(2)
+  tiltY.value = +(px * 12).toFixed(2)
+}
+function resetTilt() {
+  tiltX.value = 0
+  tiltY.value = 0
+}
 
 // 打开信封时散出的人物照（活泼散射：各自飞向不同方向）
 const photos = ['/media/734c7b.webp', '/media/b4ea5f.webp', '/media/e18ec0.webp']
@@ -160,19 +179,22 @@ function photoStyle(i) {
   z-index: 1;
   width: min(320px, 76vw);
   filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.45));
-  transition: transform var(--t-base) var(--ease-out);
+  transform: perspective(900px) translateY(var(--hover-y, 0)) scale(var(--hover-s, 1)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s var(--ease-out);
   /* rotateX 需要透视，否则翻盖只是被压扁 */
   perspective: 900px;
 }
 
 @media (hover: hover) {
   .envelope-stage:not(.opening):hover .envelope-svg {
-    transform: translateY(-6px) scale(1.02);
+    --hover-y: -6px;
+    --hover-s: 1.02;
   }
 }
 
 .envelope-stage:not(.opening):active .envelope-svg {
-  transform: translateY(-2px) scale(0.99);
+  --hover-y: -2px;
+  --hover-s: 0.99;
 }
 
 /* ===== 抽出的信纸：藏在信封后面，翻盖到一半时升起 ===== */

@@ -1,5 +1,7 @@
 <template>
-  <div class="page">
+  <div class="page" @pointerdown.once="startBgm">
+    <!-- 背景音乐：首次点击屏幕播放；替换 public/audio/bgm.mp3 即可换歌 -->
+    <audio ref="bgmRef" src="/audio/bgm.mp3" loop preload="none"></audio>
     <!-- 全屏烟花背景（点击任意处也可放烟花） -->
     <FireworksCanvas ref="fwRef" />
 
@@ -87,6 +89,22 @@ import FireworksCanvas from './components/FireworksCanvas.vue'
 import Envelope from './components/Envelope.vue'
 import LetterCard from './components/LetterCard.vue'
 import CakeScene from './components/CakeScene.vue'
+
+// 预加载所有照片，避免拆信封瞬间才加载导致卡顿
+;['/media/51d03b.webp', '/media/734c7b.webp', '/media/b4ea5f.webp', '/media/e18ec0.webp', '/media/e38d30.webp'].forEach((src) => {
+  const img = new Image()
+  img.src = src
+})
+
+const bgmRef = ref(null)
+let bgmStarted = false
+
+// 首次点击屏幕开始播放背景音乐（浏览器要求用户交互后才能播放）
+function startBgm() {
+  if (bgmStarted) return
+  bgmStarted = true
+  bgmRef.value?.play().catch(() => {})
+}
 
 const scene = ref('envelope')
 const envelopeOpened = ref(false)
@@ -184,6 +202,11 @@ function resetCake() {
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  /* 星云光晕：几团柔和的紫色/蓝色光斑，让夜空更有层次 */
+  background:
+    radial-gradient(ellipse 60% 40% at 22% 28%, rgba(120, 76, 180, 0.22), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 62%, rgba(52, 82, 156, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 60% 16%, rgba(150, 90, 200, 0.16), transparent 70%);
 }
 
 .moon {
@@ -343,21 +366,23 @@ function resetCake() {
 /* ===== 场景切换 ===== */
 .scene-enter-active {
   /* Held back so the outgoing act has cleared before this one arrives. */
-  transition: opacity 0.55s ease 0.18s, transform 0.62s var(--ease-out) 0.18s;
+  transition: opacity 0.55s ease 0.18s, transform 0.62s var(--ease-out) 0.18s, filter 0.55s ease 0.18s;
 }
 
 .scene-leave-active {
-  transition: opacity 0.36s ease, transform 0.44s var(--ease-in);
+  transition: opacity 0.36s ease, transform 0.44s var(--ease-in), filter 0.36s ease;
 }
 
 .scene-enter-from {
   opacity: 0;
   transform: translateY(34px) scale(0.985);
+  filter: blur(8px);
 }
 
 .scene-leave-to {
   opacity: 0;
   transform: translateY(-26px) scale(0.985);
+  filter: blur(8px);
 }
 
 /* 信纸那幕从上方来：上一幕的信纸是往上飘走的，方向要接得住 */

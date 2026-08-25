@@ -100,10 +100,14 @@ function skip() {
 
 .letter {
   width: min(480px, 90vw);
-  background: #fffdf8;
+  /* 暖色纸面 + 左上光照，比纯白更有纸张质感 */
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.85), transparent 52%),
+    linear-gradient(160deg, #fffcf3 0%, #fcf6e9 48%, #f5ecd8 100%);
   border-radius: 4px 14px 6px 12px;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
     inset 0 0 0 1px rgba(201, 168, 106, 0.25);
   padding: 30px 34px 34px;
   position: relative;
