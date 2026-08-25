@@ -270,9 +270,12 @@ function resetCake() {
 
 /* ===== 第一幕 ===== */
 .opening-photo {
-  margin-bottom: 22px;
-  overflow: hidden;
-  animation: opening-wrap 3.4s var(--ease-out) 0.1s both;
+  position: fixed;
+  top: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
 }
 
 .opening-photo img {
@@ -301,19 +304,6 @@ function resetCake() {
   100% {
     opacity: 0;
     transform: scale(0.15) rotate(4deg);
-  }
-}
-
-/* 图消失后容器收起，标题与信封上移填补 */
-@keyframes opening-wrap {
-  0%,
-  70% {
-    max-height: 60vh;
-  }
-  100% {
-    max-height: 0;
-    margin-bottom: 0;
-    opacity: 0;
   }
 }
 

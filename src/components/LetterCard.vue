@@ -9,7 +9,7 @@
           >{{ c }}</span><span v-if="typing" class="caret"></span></p>
         <Transition name="fade">
           <div v-if="!typing" class="sign">
-            <p class="sign-name hand">{{ signPrefix }}<span class="sign-em">{{ signEm }}</span></p>
+            <p class="sign-name"><span class="sign-prefix">{{ signPrefix }}</span><span class="sign-em">{{ signEm }}</span></p>
             <p class="sign-date">{{ dateText }}</p>
             <div class="cat-seal" aria-hidden="true"><img src="/media/51d03b.webp" alt="" /></div>
           </div>
@@ -204,24 +204,34 @@ function skip() {
 }
 
 .sign-name {
-  font-size: 30px;
+  font-size: 17px;
   color: #6e3d4c;
+  position: relative;
+  z-index: 1;
+  line-height: 1.9;
+}
+
+.sign-prefix {
+  font-size: 0.88em;
+  color: var(--ink-soft);
+  letter-spacing: 1px;
 }
 
 .sign-em {
   font-weight: 700;
-  font-size: 1.35em;
-  color: var(--rose);
+  font-size: 1.45em;
+  color: var(--gold);
   margin-left: 4px;
 }
 
 /* 小猫圆形印戳：盖在落款日期上面 */
 .cat-seal {
   position: absolute;
-  right: -6px;
-  bottom: -18px;
+  right: -14px;
+  bottom: -48px;
   width: 72px;
   height: 72px;
+  z-index: 0;
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid #a03a4e;
@@ -258,6 +268,8 @@ function skip() {
   font-size: 12.5px;
   color: var(--ink-soft);
   letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
 }
 
 .fade-enter-active {
@@ -335,7 +347,8 @@ function skip() {
   .cat-seal {
     width: 58px;
     height: 58px;
-    bottom: -14px;
+    bottom: -40px;
+    right: -10px;
   }
 
   .next-btn {
