@@ -1,16 +1,7 @@
 <template>
   <div class="letter-wrap">
     <div class="letter" :class="{ 'letter--typing': typing }" @click="skip">
-      <div class="letter-head">
-        <svg viewBox="0 0 60 60" class="head-icon">
-          <path d="M30 8 C30 8 12 22 12 36 C12 48 21 54 30 54 C39 54 48 48 48 36 C48 22 30 8 30 8 Z" fill="none" stroke="#c9a86a" stroke-width="2" />
-          <path d="M20 42 L26 42 M34 42 L40 42" stroke="#c9a86a" stroke-width="2" stroke-linecap="round" />
-        </svg>
-        <p class="letter-head-text">TO · {{ config.name }}</p>
-      </div>
-
       <div class="letter-body">
-        <p class="dear hand">Dear {{ config.name }},</p>
         <p class="content" :class="{ 'content--instant': instant }"><span
             v-for="(c, i) in chars"
             :key="i"
@@ -136,32 +127,6 @@ function skip() {
   background: #fffdf8;
   clip-path: polygon(0 0, 4% 55%, 9% 10%, 15% 60%, 21% 8%, 27% 52%, 33% 12%, 39% 58%, 45% 6%, 51% 55%, 57% 10%, 63% 60%, 69% 8%, 75% 52%, 81% 12%, 87% 58%, 93% 6%, 100% 50%, 100% 100%, 0 100%);
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
-}
-
-.letter-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(201, 168, 106, 0.4);
-}
-
-.head-icon {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-}
-
-.letter-head-text {
-  font-size: 13px;
-  letter-spacing: 4px;
-  color: var(--ink-soft);
-}
-
-.dear {
-  margin-top: 22px;
-  font-size: 30px;
-  color: #6e3d4c;
 }
 
 .content {
@@ -291,10 +256,6 @@ function skip() {
   .letter {
     padding: 24px 20px 28px;
     border-radius: 4px 12px 6px 10px;
-  }
-
-  .dear {
-    font-size: 26px;
   }
 
   .content {
