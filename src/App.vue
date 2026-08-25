@@ -72,7 +72,6 @@
           <Transition name="zoom">
             <h2 v-if="celebrated" class="hand grand-title">
               Happy Birthday
-              <span class="grand-name">{{ config.name }}</span>
             </h2>
           </Transition>
         </section>
@@ -84,7 +83,6 @@
 <script setup>
 import { ref } from 'vue'
 import confetti from 'canvas-confetti'
-import config from './config'
 import FireworksCanvas from './components/FireworksCanvas.vue'
 import Envelope from './components/Envelope.vue'
 import LetterCard from './components/LetterCard.vue'
@@ -340,13 +338,6 @@ function resetCake() {
   line-height: 1.2;
   color: var(--gold);
   text-shadow: 0 0 30px rgba(255, 209, 102, 0.5);
-}
-
-.grand-name {
-  display: block;
-  font-size: clamp(30px, 7vw, 46px);
-  color: var(--rose);
-  text-shadow: 0 0 24px rgba(255, 107, 157, 0.55);
 }
 
 /* ===== 场景切换 ===== */
