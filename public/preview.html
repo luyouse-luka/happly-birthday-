@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>素材候选预览</title>
+<style>
+  body {
+    margin: 0;
+    padding: 32px 20px;
+    background: linear-gradient(170deg, #0b1026, #1a1b3a 55%, #2d1b4e);
+    color: #faf6ef;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+  }
+  h1 { text-align: center; font-weight: 600; letter-spacing: 2px; }
+  .note { text-align: center; color: rgba(250,246,239,.6); font-size: 13px; margin-bottom: 36px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .card {
+    background: rgba(250,246,239,.06);
+    border: 1px solid rgba(250,246,239,.15);
+    border-radius: 14px;
+    padding: 22px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(255,209,102,.6); }
+  .card img { width: 140px; height: 140px; object-fit: contain; }
+  .name { font-size: 13px; letter-spacing: 1px; color: #ffd166; }
+  .lic { font-size: 11px; color: rgba(250,246,239,.5); }
+  h2 { margin-top: 44px; text-align: center; color: rgba(250,246,239,.8); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>🎂 蛋糕 & 蜡烛素材候选</h1>
+<p class="note">全部为开放许可（CC0 / Apache 2.0 / MIT），可免费商用 · 在下面挑一个蛋糕和一个蜡烛，把编号告诉我</p>
+
+<h2>蛋糕候选</h2>
+<div class="grid">
+  <div class="card"><img src="/media/fluent-emoji-birthday-cake.svg" alt="1"><span class="name">① Fluent 3D 蛋糕</span><span class="lic">Microsoft Fluent Emoji · MIT</span></div>
+  <div class="card"><img src="/media/noto-birthday-cake.svg" alt="2"><span class="name">② Noto 蛋糕</span><span class="lic">Google Noto Emoji · Apache 2.0</span></div>
+  <div class="card"><img src="/media/silh-cake.svg" alt="3"><span class="name">③ SVG Silh 蛋糕</span><span class="lic">CC0 公有领域</span></div>
+  <div class="card"><img src="/media/twemoji-birthday-cake.svg" alt="4"><span class="name">④ Twemoji 蛋糕</span><span class="lic">Twitter Emoji · CC-BY 4.0</span></div>
+  <div class="card"><img src="/media/emojione-birthday-cake.svg" alt="5"><span class="name">⑤ EmojiOne 蛋糕</span><span class="lic">EmojiOne · CC-BY 4.0</span></div>
+  <div class="card"><img src="/media/openmoji-birthday-cake.svg" alt="6"><span class="name">⑥ OpenMoji 蛋糕</span><span class="lic">OpenMoji · CC-BY-SA 4.0</span></div>
+</div>
+
+<h2>蜡烛候选</h2>
+<div class="grid">
+  <div class="card"><img src="/media/fluent-emoji-candle.svg" alt="a"><span class="name">ⓐ Fluent 3D 蜡烛</span><span class="lic">Microsoft Fluent Emoji · MIT</span></div>
+  <div class="card"><img src="/media/noto-candle.svg" alt="b"><span class="name">ⓑ Noto 蜡烛</span><span class="lic">Google Noto Emoji · Apache 2.0</span></div>
+  <div class="card"><img src="/media/openmoji-candle.svg" alt="c"><span class="name">ⓒ OpenMoji 蜡烛</span><span class="lic">OpenMoji · CC-BY-SA 4.0</span></div>
+</div>
+</body>
+</html>
