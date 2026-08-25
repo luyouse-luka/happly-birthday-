@@ -75,8 +75,6 @@
         </section>
       </Transition>
     </main>
-
-    <footer class="footer">Made with ♥ · Vue 3</footer>
   </div>
 </template>
 
@@ -259,6 +257,7 @@ function resetCake() {
 .scene {
   /* All three acts share one cell — no reflow when two overlap mid-transition. */
   grid-area: 1 / 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -362,16 +361,6 @@ function resetCake() {
 .swap-leave-to {
   opacity: 0;
   transform: translateY(-8px);
-}
-
-/* ===== 页脚 ===== */
-.footer {
-  position: relative;
-  z-index: 2;
-  padding: 14px 0 22px;
-  font-size: 12px;
-  color: rgba(250, 246, 239, 0.5);
-  letter-spacing: 2px;
 }
 
 @media (max-width: 480px) {

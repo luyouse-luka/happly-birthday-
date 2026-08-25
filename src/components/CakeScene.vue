@@ -101,8 +101,14 @@ function reset() {
   position: relative;
 }
 
+.cake-art {
+  /* 火焰溢出 svg 盒顶约 55px（实测），留出常驻空间，
+     常驻而非按状态加，点燃时才不会跳位 */
+  padding-top: 56px;
+}
+
 .cake-art :deep(svg) {
-  width: min(320px, 78vw);
+  width: min(252px, 62vw);
   height: auto;
   /* candle-group 放大后火焰顶端在 viewBox 之外，不放开就被裁成平顶，烟也看不见 */
   overflow: visible;
@@ -112,7 +118,13 @@ function reset() {
 }
 
 /* 点燃后蛋糕本身也被烛光照亮一点 */
-.lit .cake-art :deep(svg) {
+.lit .cake-art {
+  /* 火焰溢出 svg 盒顶约 55px（实测），留出常驻空间，
+     常驻而非按状态加，点燃时才不会跳位 */
+  padding-top: 56px;
+}
+
+.cake-art :deep(svg) {
   filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 22px rgba(255, 184, 78, 0.4))
     brightness(1.06);
 }
@@ -153,9 +165,9 @@ function reset() {
    两者写在同一元素上时，animation 的关键帧会压掉 transition，淡入就没了。 */
 .glow-halo {
   position: absolute;
-  top: 12%;
-  width: 340px;
-  height: 340px;
+  top: 22%;
+  width: 270px;
+  height: 270px;
   opacity: 0;
   transition: opacity 0.75s ease;
   pointer-events: none;
@@ -333,11 +345,12 @@ function reset() {
 
 <!-- v-html 注入的内容无 scope 属性，用非 scoped 样式控制火焰动画 -->
 <style>
-/* ===== 蜡烛组：从底部放大，让蜡烛与蛋糕比例更协调 ===== */
+/* ===== 蜡烛组：从底部放大，蜡烛比蛋糕更显眼 =====
+   必须等比缩放：非等比会让子元素火焰的 rotate 在父坐标系里变成斜切。 */
 .cake-art .candle-group {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scale(1.5);
+  transform: scale(2);
 }
 
 /* ===== 火焰默认（未点燃）：隐藏 ===== */
@@ -352,13 +365,13 @@ function reset() {
 .lit .cake-art .flame-outer {
   animation:
     light-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    flicker-outer 0.42s ease-in-out infinite alternate;
+    flicker-outer 1.15s ease-in-out infinite alternate;
 }
 
 .lit .cake-art .flame-inner {
   animation:
     light-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    flicker-inner 0.5s ease-in-out infinite alternate;
+    flicker-inner 1.45s ease-in-out infinite alternate;
 }
 
 /* 逐根点着，比三根同时亮更像真的被点燃 */
@@ -379,10 +392,10 @@ function reset() {
   }
   45% {
     opacity: 1;
-    transform: translateY(0) scale(1.35);
+    transform: translateY(0) scale(1.18);
   }
   70% {
-    transform: scale(0.9);
+    transform: scale(0.96);
   }
   100% {
     opacity: 1;
@@ -390,22 +403,27 @@ function reset() {
   }
 }
 
-/* 摇曳带一点水平位移，纯旋转看着像在原地抖 */
+/* 只让火苗高度轻微呼吸。旋转和位移会读成「乱扭」，
+   而且旋转在放大过的父坐标系里更显眼。 */
 @keyframes flicker-outer {
   from {
-    transform: rotate(-4deg) translateX(-0.3px) scale(0.95);
+    transform: scaleY(0.985) scaleX(1.005);
+    opacity: 0.94;
   }
   to {
-    transform: rotate(4.5deg) translateX(0.3px) scale(1.07);
+    transform: scaleY(1.035) scaleX(0.995);
+    opacity: 1;
   }
 }
 
 @keyframes flicker-inner {
   from {
-    transform: rotate(-2.5deg) scale(0.93);
+    transform: scaleY(0.99);
+    opacity: 0.96;
   }
   to {
-    transform: rotate(3deg) scale(1.05);
+    transform: scaleY(1.025);
+    opacity: 1;
   }
 }
 
@@ -431,11 +449,11 @@ function reset() {
   }
   35% {
     opacity: 0.9;
-    transform: rotate(26deg) translateX(1.2px) scale(0.8, 1.1);
+    transform: rotate(12deg) translateX(0.6px) scale(0.86, 1.08);
   }
   100% {
     opacity: 0;
-    transform: rotate(34deg) translateY(8%) scale(0.12);
+    transform: rotate(16deg) translateY(8%) scale(0.12);
   }
 }
 

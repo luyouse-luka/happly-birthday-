@@ -11,7 +11,11 @@
 
       <div class="letter-body">
         <p class="dear hand">Dear {{ config.name }},</p>
-        <p class="content">{{ typed }}<span v-if="typing" class="caret"></span></p>
+        <p class="content" :class="{ 'content--instant': instant }"><span
+            v-for="(c, i) in chars"
+            :key="i"
+            class="ch"
+          >{{ c }}</span><span v-if="typing" class="caret"></span></p>
         <Transition name="fade">
           <div v-if="!typing" class="sign">
             <p class="sign-name hand">{{ config.sign }}</p>
@@ -36,8 +40,10 @@ import config from '../config'
 
 const emit = defineEmits(['next'])
 
-const typed = ref('')
+const chars = ref([])
 const typing = ref(true)
+// 跳过时一次性灌入，此时要关掉逐字动画，否则整段一起闪
+const instant = ref(false)
 
 const fullText = computed(() => config.messages.join('\n\n'))
 
@@ -49,32 +55,34 @@ const dateText = new Date().toLocaleDateString('zh-CN', {
 
 let timer = 0
 
-// 打字机效果：逐字显示
+// 流式推进：一次一个字，快而连续，每个字自己淡入
 onMounted(() => {
   let i = 0
   const text = fullText.value
   const tick = () => {
     if (!typing.value) return
     if (i < text.length) {
-      // 一次吐 1~3 个字，模拟打字节奏
-      typed.value = text.slice(0, (i += 1 + ((Math.random() * 2) | 0)))
-      // 标点后停久一点，读起来才有句读
-      const pause = '，。！？、；：'.includes(text[i - 1]) ? 260 : 0
-      timer = setTimeout(tick, 55 + ((Math.random() * 60) | 0) + pause)
+      chars.value.push(text[i])
+      i++
+      const prev = text[i - 1]
+      // 标点和段落处停一拍，读起来才有句读
+      const pause = '，。！？、；：'.includes(prev) ? 190 : prev === '\n' ? 90 : 0
+      timer = setTimeout(tick, 18 + ((Math.random() * 16) | 0) + pause)
     } else {
       typing.value = false
     }
   }
-  timer = setTimeout(tick, 500)
+  timer = setTimeout(tick, 420)
 })
 
 onBeforeUnmount(() => clearTimeout(timer))
 
-// 点一下直接看全文，不必等打完
+// 点一下直接看全文，不必等流完
 function skip() {
   if (!typing.value) return
   clearTimeout(timer)
-  typed.value = fullText.value
+  instant.value = true
+  chars.value = [...fullText.value]
   typing.value = false
 }
 </script>
@@ -166,6 +174,25 @@ function skip() {
   font-weight: 500;
 }
 
+/* 逐字淡入。用 opacity 而不是 filter：filter 会让 inline 元素
+   建立层叠上下文，行内换行会跟着出问题。 */
+.ch {
+  animation: stream-in 0.34s ease both;
+}
+
+@keyframes stream-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.content--instant .ch {
+  animation: none;
+}
+
 .caret {
   display: inline-block;
   width: 2px;
@@ -173,16 +200,16 @@ function skip() {
   background: #b04a5e;
   margin-left: 2px;
   vertical-align: -0.15em;
-  animation: caret-blink 1s steps(2, jump-none) infinite;
+  animation: caret-pulse 1.1s ease-in-out infinite;
 }
 
-@keyframes caret-blink {
+@keyframes caret-pulse {
   0%,
   100% {
-    opacity: 1;
+    opacity: 0.28;
   }
   50% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
