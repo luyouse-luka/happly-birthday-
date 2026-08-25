@@ -3,6 +3,18 @@
     <div class="env-holder">
       <!-- 从信封背后升起并飘出，填掉翻盖结束到切场景之间的空档 -->
       <div class="letter-slip" aria-hidden="true"></div>
+
+      <!-- 打开信封时，人物照从信封里散射飘出 -->
+      <div class="burst" aria-hidden="true">
+        <img
+          v-for="(p, i) in photos"
+          :key="p"
+          :src="p"
+          class="burst-photo"
+          :style="photoStyle(i)"
+        />
+      </div>
+
       <svg
       class="envelope-svg"
       viewBox="0 0 320 220"
@@ -53,6 +65,11 @@
         </radialGradient>
       </defs>
       </svg>
+
+      <!-- 小猫照做成圆形印戳，盖在信封右下角 -->
+      <div class="cat-seal" aria-hidden="true">
+        <img src="/media/51d03b.webp" alt="" />
+      </div>
     </div>
 
     <p class="hint" :class="{ 'hint--gone': opening }">点开信封，有写给你的信</p>
@@ -63,6 +80,26 @@
 defineProps({
   opening: Boolean,
 })
+
+// 打开信封时散出的人物照（活泼散射：各自飞向不同方向）
+const photos = ['/media/734c7b.webp', '/media/b4ea5f.webp', '/media/e18ec0.webp']
+
+// 每张的散射方向与节奏：横向偏移、纵向偏移、旋转、延迟
+const scatter = [
+  { tx: '-120px', ty: '-165px', rot: '-16deg', delay: '0.06s' },
+  { tx: '0px', ty: '-210px', rot: '5deg', delay: '0.18s' },
+  { tx: '120px', ty: '-165px', rot: '18deg', delay: '0.30s' },
+]
+
+function photoStyle(i) {
+  const s = scatter[i]
+  return {
+    '--tx': s.tx,
+    '--ty': s.ty,
+    '--rot': s.rot,
+    '--delay': s.delay,
+  }
+}
 </script>
 
 <style scoped>
@@ -88,6 +125,77 @@ defineProps({
   position: relative;
   display: flex;
   justify-content: center;
+}
+
+/* ===== 小猫圆形印戳：盖在信封右下角 ===== */
+.cat-seal {
+  position: absolute;
+  right: 3%;
+  bottom: -5%;
+  width: 68px;
+  height: 68px;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #a03a4e;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(247, 239, 221, 0.55);
+  transform: rotate(10deg);
+  animation: seal-stamp 0.55s var(--ease-back) 0.5s both;
+}
+
+.cat-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 盖章：由大而小、带一点旋转地“啪”一下盖上去 */
+@keyframes seal-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(10deg) scale(2.4);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(10deg) scale(1);
+  }
+}
+
+/* ===== 人物照：打开信封时散射飘出 ===== */
+.burst-photo {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 86px;
+  height: 108px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 3px solid #f7efdd;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+
+.opening .burst-photo {
+  animation: photo-scatter 0.85s var(--ease-back) var(--delay) both;
+}
+
+@keyframes photo-scatter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot));
+  }
 }
 
 .envelope-svg {
@@ -233,6 +341,16 @@ defineProps({
   .hint {
     font-size: 14px;
     letter-spacing: 1.5px;
+  }
+
+  .cat-seal {
+    width: 54px;
+    height: 54px;
+  }
+
+  .burst-photo {
+    width: 66px;
+    height: 84px;
   }
 }
 </style>

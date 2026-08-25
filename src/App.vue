@@ -44,6 +44,9 @@
       <!-- 第一幕：信封 -->
       <Transition name="scene">
         <section v-if="scene === 'envelope'" class="scene" key="envelope">
+          <div class="opening-photo">
+            <img src="/media/e38d30.webp" alt="" />
+          </div>
           <p class="kicker">A LITTLE SURPRISE FOR YOU</p>
           <h1 class="title hand">Happy Birthday</h1>
           <Envelope :opening="envelopeOpened" @click="openEnvelope" />
@@ -266,6 +269,30 @@ function resetCake() {
 }
 
 /* ===== 第一幕 ===== */
+.opening-photo {
+  margin-bottom: 22px;
+  animation: opening-fly 0.9s var(--ease-back) 0.12s both;
+}
+
+.opening-photo img {
+  width: min(200px, 52vw);
+  border-radius: 16px;
+  border: 3px solid rgba(250, 246, 239, 0.4);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  display: block;
+}
+
+@keyframes opening-fly {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px) scale(0.45) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
 .kicker {
   font-size: 13.5px;
   letter-spacing: 4px;
@@ -278,7 +305,7 @@ function resetCake() {
   font-weight: 700;
   color: var(--gold);
   animation: glow-pulse 3.2s ease-in-out infinite;
-  margin-bottom: 48px;
+  margin-bottom: 30px;
   text-align: center;
   line-height: 1.15;
 }
@@ -383,7 +410,7 @@ function resetCake() {
   }
 
   .title {
-    margin-bottom: 36px;
+    margin-bottom: 28px;
   }
 }
 </style>

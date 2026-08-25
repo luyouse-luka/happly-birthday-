@@ -113,7 +113,7 @@ function reset() {
   /* candle-group 放大后火焰顶端在 viewBox 之外，不放开就被裁成平顶，烟也看不见 */
   overflow: visible;
   filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45));
-  animation: fade-in-cake 0.9s var(--ease-out) both, float-soft 4.5s ease-in-out 0.9s infinite;
+  animation: fade-in-cake 0.9s var(--ease-out) both;
   transition: filter 0.7s ease;
 }
 
@@ -350,7 +350,7 @@ function reset() {
 .cake-art .candle-group {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scale(2);
+  transform: scale(1.6);
 }
 
 /* ===== 火焰默认（未点燃）：隐藏 ===== */
